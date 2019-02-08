@@ -25,6 +25,8 @@
 #include <linux/kernel.h>
 #include <linux/mm.h>
 #include <linux/moduleloader.h>
+#include <linux/ftrace.h>
+#include <asm/module.h>
 #include <linux/vmalloc.h>
 #include <asm/alternative.h>
 #include <asm/insn.h>
@@ -427,8 +429,15 @@ int module_finalize(const Elf_Ehdr *hdr,
 		}
 #ifdef CONFIG_ARM64_MODULE_PLTS
 		if (IS_ENABLED(CONFIG_DYNAMIC_FTRACE) &&
-		    !strcmp(".text.ftrace_trampoline", secstrs + s->sh_name))
-			me->arch.ftrace_trampoline = (void *)s->sh_addr;
+		    !strcmp(".text.ftrace_trampoline", secstrs + s->sh_name)) {
+			struct plt_entry *plts = (void *)s->sh_addr;
+
+			plts[FTRACE_PLT_IDX] = get_plt_entry(FTRACE_ADDR);
+			if (IS_ENABLED(CONFIG_DYNAMIC_FTRACE_WITH_REGS))
+				plts[FTRACE_REGS_PLT_IDX] =
+					get_plt_entry(FTRACE_REGS_ADDR);
+			me->arch.ftrace_trampolines = plts;
+		}
 #endif
 	}
 
