@@ -2445,6 +2445,7 @@ ftrace_find_tramp_ops_new(struct dyn_ftrace *rec)
 /* Protected by rcu_tasks for reading, and direct_mutex for writing */
 static struct ftrace_hash *direct_functions = EMPTY_HASH;
 static DEFINE_MUTEX(direct_mutex);
+int ftrace_direct_func_count;
 
 /*
  * Search the direct_functions hash to see if the given instruction pointer
@@ -5067,6 +5068,8 @@ int register_ftrace_direct(unsigned long ip, unsigned long addr)
 
 	if (ret)
 		kfree(entry);
+
+	ftrace_direct_func_count = direct_functions->count;
  out_unlock:
 	mutex_unlock(&direct_mutex);
 
@@ -5112,6 +5115,7 @@ int unregister_ftrace_direct(unsigned long ip, unsigned long addr)
 
 	remove_hash_entry(direct_functions, entry);
 
+	ftrace_direct_func_count = direct_functions->count;
  out_unlock:
 	mutex_unlock(&direct_mutex);
 
