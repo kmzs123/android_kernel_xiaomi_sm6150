@@ -272,6 +272,17 @@ void prepare_ftrace_return(unsigned long *parent, unsigned long self_addr,
 	 */
 	old = *parent;
 
+	/*
+	 * Skip graph tracing if the return location is served by a direct
+	 * trampoline, since the call sequence and return addresses are no
+	 * longer predictable. For example, a BPF trampoline may call the
+	 * original function and skip a stack frame depending on the type of
+	 * BPF program attached.
+	 */
+	if (ftrace_direct_func_count &&
+	    ftrace_find_rec_direct(old - MCOUNT_INSN_SIZE))
+		return;
+
 	trace.func = self_addr;
 	trace.depth = current->curr_ret_stack + 1;
 
