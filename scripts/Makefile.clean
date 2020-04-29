@@ -41,7 +41,8 @@ __clean-files	:= $(extra-y) $(extra-m) $(extra-)       \
 		   $(host-progs)                         \
 		   $(hostprogs-y) $(hostprogs-m) $(hostprogs-) \
 		   $(hostlibs-y) $(hostlibs-m) $(hostlibs-) \
-		   $(hostcxxlibs-y) $(hostcxxlibs-m)
+		   $(hostcxxlibs-y) $(hostcxxlibs-m) \
+		   $(userprogs)
 
 __clean-files   := $(filter-out $(no-clean-files), $(__clean-files))
 
