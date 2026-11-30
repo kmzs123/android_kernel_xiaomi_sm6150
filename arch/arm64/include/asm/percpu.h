@@ -39,7 +39,7 @@ static inline unsigned long __my_cpu_offset(void)
 			"mrs %0, tpidr_el2",
 			ARM64_HAS_VIRT_HOST_EXTN)
 		: "=r" (off) :
-		"Q" (*(const unsigned long *)current_stack_pointer));
+		"Q" (*(const unsigned long *)current_stack_pointer()));
 
 	return off;
 }
