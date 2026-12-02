@@ -57,7 +57,7 @@
 		qcom,mdss-dsi-panel-max-luminance = <0x0F 0x20>;
 		qcom,mdss-dsi-panel-max-luminance-valid = <0x01 0x01>;
 		qcom,esd-err-irq-gpio = <&tlmm 32 0x2002>; /* trig-flags: falling-0x0002 rasing-0x0001*/
-		qcom,mdss-dsi-qsync-min-refresh-rate = <60>;
+		qcom,mdss-dsi-qsync-min-refresh-rate = <30>;
 #if 1
 		qcom,mdss-dsi-pan-enable-dynamic-fps;
 		qcom,mdss-dsi-pan-enable-smart-fps;
