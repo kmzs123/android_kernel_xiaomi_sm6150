@@ -927,7 +927,7 @@ static void __pagevec_lru_add_fn(struct page *page, struct lruvec *lruvec,
 	VM_BUG_ON_PAGE(PageLRU(page), page);
 
 	SetPageLRU(page);
-	add_page_to_lru_list(page, lruvec, lru);
+	add_page_to_lru_list(page, lruvec, page_lru(page));
 	update_page_reclaim_stat(lruvec, file, active);
 	trace_mm_lru_insertion(page);
 }
