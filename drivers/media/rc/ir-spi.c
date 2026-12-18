@@ -35,7 +35,7 @@
 #include <linux/regulator/consumer.h>
 #include <linux/spi/spi.h>
 #include <linux/miscdevice.h>
-#include "media/lirc_dev.h"
+#include <linux/uaccess.h>
 #include <uapi/linux/lirc.h>
 #include <asm/uaccess.h>
 
