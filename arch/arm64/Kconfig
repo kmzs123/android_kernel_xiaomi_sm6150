@@ -1527,13 +1527,12 @@ config COMPAT_VDSO
 	select ARM_ARCH_TIMER_VCT_ACCESS
 	default n
 	help
-	  Warning: a 32-bit toolchain is necessary to build the vDSO. You
-	  must explicitly define which toolchain should be used by setting
+	  A 32-bit toolchain is required to build the vDSO with GCC. Set
 	  CROSS_COMPILE_ARM32 to the prefix of the 32-bit toolchain (same format
-	  as CROSS_COMPILE). If CROSS_COMPILE_ARM32 is empty, a warning will be
-	  printed and the kernel will be built as if COMPAT_VDSO had not been
-	  set. If CROSS_COMPILE_ARM32 is set to an invalid prefix, compilation
-	  will be aborted.
+	  as CROSS_COMPILE). If CROSS_COMPILE_ARM32 is empty, compilation will
+	  be aborted. When building with Clang and LLVM=1, the vDSO is built
+	  with Clang's integrated assembler and ld.lld and CROSS_COMPILE_ARM32
+	  is not required.
 
 	  Provide a vDSO to 32-bit processes. It includes the symbols provided
 	  by the vDSO from the 32-bit kernel, so that a 32-bit libc can use
