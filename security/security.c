@@ -1092,6 +1092,10 @@ int security_inode_setattr(struct dentry *dentry, struct iattr *attr)
 }
 EXPORT_SYMBOL_GPL(security_inode_setattr);
 
+/* Keep the bpf_d_path allowlist target out-of-line under LTO. */
+#ifdef CONFIG_LTO
+noinline
+#endif
 int security_inode_getattr(const struct path *path)
 {
 	if (unlikely(IS_PRIVATE(d_backing_inode(path->dentry))))
@@ -1379,6 +1383,10 @@ int security_file_receive(struct file *file)
 	return call_int_hook(file_receive, 0, file);
 }
 
+/* Keep the bpf_d_path allowlist target out-of-line under LTO. */
+#ifdef CONFIG_LTO
+noinline
+#endif
 int security_file_open(struct file *file)
 {
 	int ret;
@@ -2265,4 +2273,3 @@ int security_locked_down(enum lockdown_reason what)
 	return call_int_hook(locked_down, 0, what);
 }
 EXPORT_SYMBOL(security_locked_down);
-
