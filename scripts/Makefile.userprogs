@@ -43,3 +43,11 @@ $(user-cobjs): $(obj)/%.o: $(src)/%.c FORCE
 	$(call if_changed_dep,user_cc_o_c)
 
 targets += $(user-csingle) $(user-cmulti) $(user-cobjs)
+
+# 4.14 kbuild does not create directories for target files automatically.
+user-target-dirs := $(sort $(patsubst %/,%,$(dir $(user-csingle) $(user-cmulti) $(user-cobjs))))
+ifneq ($(user-target-dirs),)
+$(user-csingle) $(user-cmulti) $(user-cobjs): | $(user-target-dirs)
+$(user-target-dirs):
+	$(Q)mkdir -p $@
+endif
