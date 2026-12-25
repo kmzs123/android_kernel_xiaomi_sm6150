@@ -149,6 +149,7 @@ static inline void emit_call(u64 target, struct jit_ctx *ctx)
 	emit(A64_BLR(tmp), ctx);
 }
 
+static inline int bpf2a64_offset(int bpf_to, int bpf_from,
 				 const struct jit_ctx *ctx)
 {
 	int to = ctx->offset[bpf_to];
