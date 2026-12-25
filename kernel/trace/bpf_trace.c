@@ -16,6 +16,7 @@
 #include <linux/ctype.h>
 #include <linux/kprobes.h>
 #include <linux/syscalls.h>
+#include <linux/sched/signal.h>
 #include <linux/error-injection.h>
 #include <linux/btf_ids.h>
 
@@ -964,20 +965,27 @@ struct send_signal_irq_work {
 	struct irq_work irq_work;
 	struct task_struct *task;
 	u32 sig;
-	enum pid_type type;
+	bool group;
 };
 
 static DEFINE_PER_CPU(struct send_signal_irq_work, send_signal_work);
+
+static int bpf_send_sig_info(int sig, struct task_struct *task, bool group)
+{
+	if (group)
+		return group_send_sig_info(sig, SEND_SIG_PRIV, task);
+	return send_sig_info(sig, SEND_SIG_PRIV, task);
+}
 
 static void do_bpf_send_signal(struct irq_work *entry)
 {
 	struct send_signal_irq_work *work;
 
 	work = container_of(entry, struct send_signal_irq_work, irq_work);
-	group_send_sig_info(work->sig, SEND_SIG_PRIV, work->task, work->type);
+	bpf_send_sig_info(work->sig, work->task, work->group);
 }
 
-static int bpf_send_signal_common(u32 sig, enum pid_type type)
+static int bpf_send_signal_common(u32 sig, bool group)
 {
 	struct send_signal_irq_work *work = NULL;
 
@@ -1013,17 +1021,17 @@ static int bpf_send_signal_common(u32 sig, enum pid_type type)
 		 */
 		work->task = current;
 		work->sig = sig;
-		work->type = type;
+		work->group = group;
 		irq_work_queue(&work->irq_work);
 		return 0;
 	}
 
-	return group_send_sig_info(sig, SEND_SIG_PRIV, current, type);
+	return bpf_send_sig_info(sig, current, group);
 }
 
 BPF_CALL_1(bpf_send_signal, u32, sig)
 {
-	return bpf_send_signal_common(sig, PIDTYPE_TGID);
+	return bpf_send_signal_common(sig, true);
 }
 
 static const struct bpf_func_proto bpf_send_signal_proto = {
@@ -1035,7 +1043,7 @@ static const struct bpf_func_proto bpf_send_signal_proto = {
 
 BPF_CALL_1(bpf_send_signal_thread, u32, sig)
 {
-	return bpf_send_signal_common(sig, PIDTYPE_PID);
+	return bpf_send_signal_common(sig, false);
 }
 
 static const struct bpf_func_proto bpf_send_signal_thread_proto = {
