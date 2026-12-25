@@ -482,12 +482,14 @@ end:
 
 struct sk_psock *sk_psock_init(struct sock *sk, int node)
 {
+	struct proto *prot;
 	struct sk_psock *psock = kzalloc_node(sizeof(*psock),
 					      GFP_ATOMIC | __GFP_NOWARN,
 					      node);
 	if (!psock)
 		return NULL;
 
+	prot = READ_ONCE(sk->sk_prot);
 	psock->sk = sk;
 	psock->eval =  __SK_NONE;
 	psock->saved_destroy = prot->destroy;
