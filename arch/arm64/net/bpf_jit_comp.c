@@ -1308,7 +1308,7 @@ static void restore_args(struct jit_ctx *ctx, int args_off, int nargs)
  *   bl  <bpf_trampoline or plt>
  *
  */
-static int prepare_trampoline(struct jit_ctx *ctx, struct bpf_tramp_image *im,
+static int prepare_trampoline(struct jit_ctx *ctx,
 			      struct bpf_tramp_progs *tprogs, void *orig_call,
 			      int nargs, u32 flags)
 {
@@ -1388,11 +1388,6 @@ static int prepare_trampoline(struct jit_ctx *ctx, struct bpf_tramp_image *im,
 	/* save callee saved registers */
 	emit(A64_STR64I(A64_R(19), A64_SP, regs_off), ctx);
 
-	if (flags & BPF_TRAMP_F_CALL_ORIG) {
-		emit_addr_mov_i64(A64_R(0), (const u64)im, ctx);
-		emit_call((const u64)__bpf_tramp_enter, ctx);
-	}
-
 	for (i = 0; i < fentry->nr_progs; i++)
 		invoke_bpf_prog(ctx, fentry->progs[i], args_off,
 				retval_off, flags & BPF_TRAMP_F_RET_FENTRY_RET);
@@ -1413,9 +1408,6 @@ static int prepare_trampoline(struct jit_ctx *ctx, struct bpf_tramp_image *im,
 		emit(A64_BLR(A64_R(10)), ctx);
 		/* store return value */
 		emit(A64_STR64I(A64_R(0), A64_SP, retval_off), ctx);
-		/* reserve a nop for bpf_tramp_image_put */
-		im->ip_after_call = ctx->image + ctx->idx;
-		emit(A64_NOP, ctx);
 	}
 
 	/* update the branches saved in invoke_bpf_mod_ret with cbnz */
@@ -1427,11 +1419,6 @@ static int prepare_trampoline(struct jit_ctx *ctx, struct bpf_tramp_image *im,
 	for (i = 0; i < fexit->nr_progs; i++)
 		invoke_bpf_prog(ctx, fexit->progs[i], args_off, retval_off, false);
 
-	if (flags & BPF_TRAMP_F_CALL_ORIG) {
-		im->ip_epilogue = ctx->image + ctx->idx;
-		emit_addr_mov_i64(A64_R(0), (const u64)im, ctx);
-		emit_call((const u64)__bpf_tramp_exit, ctx);
-	}
 
 	if (flags & BPF_TRAMP_F_RESTORE_REGS)
 		restore_args(ctx, args_off, nargs);
@@ -1468,10 +1455,9 @@ static int prepare_trampoline(struct jit_ctx *ctx, struct bpf_tramp_image *im,
 	return ctx->idx;
 }
 
-int arch_prepare_bpf_trampoline(struct bpf_tramp_image *im, void *image,
-				void *image_end, const struct btf_func_model *m,
-				u32 flags, struct bpf_tramp_progs *tprogs,
-				void *orig_call)
+int arch_prepare_bpf_trampoline(void *image, void *image_end,
+				const struct btf_func_model *m, u32 flags,
+				struct bpf_tramp_progs *tprogs, void *orig_call)
 {
 	int ret;
 	int nargs = m->nr_args;
@@ -1485,7 +1471,7 @@ int arch_prepare_bpf_trampoline(struct bpf_tramp_image *im, void *image,
 	if (nargs > 8)
 		return -ENOTSUPP;
 
-	ret = prepare_trampoline(&ctx, im, tprogs, orig_call, nargs, flags);
+	ret = prepare_trampoline(&ctx, tprogs, orig_call, nargs, flags);
 	if (ret < 0)
 		return ret;
 
@@ -1496,7 +1482,7 @@ int arch_prepare_bpf_trampoline(struct bpf_tramp_image *im, void *image,
 	ctx.idx = 0;
 
 	jit_fill_hole(image, (unsigned int)(image_end - image));
-	ret = prepare_trampoline(&ctx, im, tprogs, orig_call, nargs, flags);
+	ret = prepare_trampoline(&ctx, tprogs, orig_call, nargs, flags);
 
 	if (ret > 0 && validate_code(&ctx) < 0)
 		ret = -EINVAL;
