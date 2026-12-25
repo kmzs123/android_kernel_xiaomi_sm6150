@@ -32,6 +32,9 @@ CC       = $(HOSTCC)
 LD       = $(HOSTLD)
 ARCH     = $(HOSTARCH)
 
+CFLAGS := $(HOSTCFLAGS)
+override LDFLAGS := $(HOSTLDFLAGS)
+
 OUTPUT ?= $(srctree)/tools/bpf/resolve_btfids/
 
 LIBBPF_SRC := $(srctree)/tools/lib/bpf/
@@ -50,12 +53,14 @@ $(OUTPUT):
 	$(Q)mkdir -p $(OUTPUT)
 
 $(SUBCMDOBJ): fixdep FORCE
-	$(Q)$(MAKE) -C $(SUBCMD_SRC) OUTPUT=$(OUTPUT)
+	$(Q)$(MAKE) -C $(SUBCMD_SRC) OUTPUT=$(OUTPUT) \
+		EXTRA_CFLAGS="$(CFLAGS)" LDFLAGS="$(LDFLAGS)"
 
 $(BPFOBJ): $(wildcard $(LIBBPF_SRC)/*.[ch] $(LIBBPF_SRC)/Makefile) | $(OUTPUT)
-	$(Q)$(MAKE) $(submake_extras) -C $(LIBBPF_SRC)  OUTPUT=$(abspath $(dir $@))/ $(abspath $@)
+	$(Q)$(MAKE) $(submake_extras) -C $(LIBBPF_SRC) OUTPUT=$(abspath $(dir $@))/ \
+		EXTRA_CFLAGS="$(CFLAGS)" LDFLAGS="$(LDFLAGS)" $(abspath $@)
 
-CFLAGS := -g \
+CFLAGS += -g \
           -I$(srctree)/tools/include \
           -I$(srctree)/tools/include/uapi \
           -I$(LIBBPF_SRC) \
@@ -63,7 +68,7 @@ CFLAGS := -g \
 
 LIBS = -lelf -lz
 
-export srctree OUTPUT CFLAGS Q
+export srctree OUTPUT CFLAGS LDFLAGS Q
 include $(srctree)/tools/build/Makefile.include
 
 $(BINARY_IN): fixdep FORCE
