@@ -125,6 +125,7 @@ TRACE_EVENT(iwlwifi_dev_tx,
 		  __entry->framelen)
 );
 
+#ifndef TRACE_BPF_PROBE_PASS
 TRACE_EVENT(iwlwifi_dev_ucode_error,
 	TP_PROTO(const struct device *dev, u32 desc, u32 tsf_low,
 		 u32 data1, u32 data2, u32 line, u32 blink2, u32 ilink1,
@@ -182,6 +183,7 @@ TRACE_EVENT(iwlwifi_dev_ucode_error,
 		  __entry->rev_type, __entry->major, __entry->minor,
 		  __entry->hw_ver, __entry->brd_ver)
 );
+#endif /* TRACE_BPF_PROBE_PASS */
 
 TRACE_EVENT(iwlwifi_dev_ucode_event,
 	TP_PROTO(const struct device *dev, u32 time, u32 data, u32 ev),

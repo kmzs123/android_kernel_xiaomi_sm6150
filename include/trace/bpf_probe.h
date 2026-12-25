@@ -106,7 +106,13 @@ __DEFINE_EVENT(template, call, PARAMS(proto), PARAMS(args), size)
 #define DEFINE_EVENT_PRINT(template, name, proto, args, print)	\
 	DEFINE_EVENT(template, name, PARAMS(proto), PARAMS(args))
 
+/*
+ * Trace headers can guard events that exceed the 12-argument BPF raw
+ * tracepoint ABI with #ifndef TRACE_BPF_PROBE_PASS.
+ */
+#define TRACE_BPF_PROBE_PASS
 #include TRACE_INCLUDE(TRACE_INCLUDE_FILE)
+#undef TRACE_BPF_PROBE_PASS
 
 #undef DEFINE_EVENT_WRITABLE
 #undef __DEFINE_EVENT
