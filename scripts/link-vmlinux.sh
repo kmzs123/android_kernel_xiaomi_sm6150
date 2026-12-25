@@ -208,6 +208,7 @@ vmlinux_link()
 gen_btf()
 {
 	local pahole_ver
+	local pahole_flags=""
 
 	if ! [ -x "$(command -v ${PAHOLE})" ]; then
 		info "BTF" "${1}: pahole (${PAHOLE}) is not available"
@@ -220,9 +221,21 @@ gen_btf()
 		return 1
 	fi
 
+	# Newer pahole versions emit BTF kinds that are not part of the
+	# 5.10 BTF UAPI. Skip those kinds when the tool supports the option.
+	if ${PAHOLE} --help 2>&1 | grep -q -- '--skip_encoding_btf_enum64'; then
+		pahole_flags="${pahole_flags} --skip_encoding_btf_enum64"
+	fi
+	if ${PAHOLE} --help 2>&1 | grep -q -- '--skip_encoding_btf_decl_tag'; then
+		pahole_flags="${pahole_flags} --skip_encoding_btf_decl_tag"
+	fi
+	if ${PAHOLE} --help 2>&1 | grep -q -- '--skip_encoding_btf_type_tag'; then
+		pahole_flags="${pahole_flags} --skip_encoding_btf_type_tag"
+	fi
+
 	info "BTF" ${2}
 	vmlinux_link ${1}
-	LLVM_OBJCOPY=${OBJCOPY} ${PAHOLE} -J ${1}
+	LLVM_OBJCOPY=${OBJCOPY} ${PAHOLE} -J ${pahole_flags} ${1}
 
 	# Create ${2} which contains just .BTF section but no symbols. Add
 	# SHF_ALLOC because .BTF will be part of the vmlinux image. --strip-all
