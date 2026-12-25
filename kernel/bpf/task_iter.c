@@ -7,6 +7,7 @@
 #include <linux/fs.h>
 #include <linux/fdtable.h>
 #include <linux/filter.h>
+#include <linux/sched/task.h>
 #include <linux/btf_ids.h>
 
 struct bpf_iter_seq_task_common {
