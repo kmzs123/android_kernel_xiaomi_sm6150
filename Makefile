@@ -1112,7 +1112,7 @@ KBUILD_USERLDFLAGS += $(filter -m32 -m64 --target=%, $(KBUILD_CFLAGS))
 
 # 4.14 lacks the Kconfig-time CC_CAN_LINK test. Evaluate it with the
 # userprogs target flags and static linking required by the UMH programs.
-ifeq ($(call shell-cached,$(CONFIG_SHELL) $(srctree)/scripts/cc-can-link.sh $(CC) $(KBUILD_USERCFLAGS) $(KBUILD_USERLDFLAGS) -static), y)
+ifeq ($(shell $(CONFIG_SHELL) $(srctree)/scripts/cc-can-link.sh $(CC) $(KBUILD_USERCFLAGS) $(KBUILD_USERLDFLAGS) -static), y)
   CC_CAN_LINK := y
   export CC_CAN_LINK
 endif
