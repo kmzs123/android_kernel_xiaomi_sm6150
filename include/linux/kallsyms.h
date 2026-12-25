@@ -10,6 +10,8 @@
 #include <linux/kernel.h>
 #include <linux/stddef.h>
 
+struct cred;
+
 #define KSYM_NAME_LEN 128
 #define KSYM_SYMBOL_LEN (sizeof("%s+%#lx/%#lx [%s]") + (KSYM_NAME_LEN - 1) + \
 			 2*(BITS_PER_LONG*3/10) + (MODULE_NAME_LEN - 1) + 1)
@@ -22,7 +24,6 @@ extern bool kallsyms_show_value(const struct cred *cred);
 # define KALLSYM_FMT "%016lx"
 #endif
 
-struct cred;
 struct module;
 
 #ifdef CONFIG_KALLSYMS
