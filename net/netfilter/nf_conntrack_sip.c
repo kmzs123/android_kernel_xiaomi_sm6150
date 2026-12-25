@@ -64,7 +64,7 @@ static unsigned int nf_ct_enable_sip_segmentation;
 static int packet_count;
 static
 int proc_sip_segment(struct ctl_table *ctl, int write,
-		     void __user *buffer, size_t *lenp, loff_t *ppos);
+		     void *buffer, size_t *lenp, loff_t *ppos);
 
 static struct ctl_table sip_sysctl_tbl[] = {
 	{
@@ -404,7 +404,7 @@ static const struct nf_queue_handler nf_sip_qh = {
 
 static
 int proc_sip_segment(struct ctl_table *ctl, int write,
-		     void __user *buffer, size_t *lenp, loff_t *ppos)
+		     void *buffer, size_t *lenp, loff_t *ppos)
 {
 	int ret;
 

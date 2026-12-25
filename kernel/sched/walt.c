@@ -3149,7 +3149,7 @@ static void walt_update_coloc_boost_load(void)
 }
 
 int sched_little_cluster_coloc_fmin_khz_handler(struct ctl_table *table,
-				int write, void __user *buffer, size_t *lenp,
+				int write, void *buffer, size_t *lenp,
 				loff_t *ppos)
 {
 	int ret;
@@ -3314,7 +3314,7 @@ unsigned int walt_get_default_coloc_group_load(void)
 }
 
 int walt_proc_update_handler(struct ctl_table *table, int write,
-			     void __user *buffer, size_t *lenp,
+			     void *buffer, size_t *lenp,
 			     loff_t *ppos)
 {
 	int ret;

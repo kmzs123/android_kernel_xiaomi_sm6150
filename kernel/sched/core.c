@@ -5087,7 +5087,7 @@ static DEFINE_SPINLOCK(__sched_lib_name_lock);
  * '__sched_lib_name_list'.
  */
 int sysctl_sched_lib_name_handler(struct ctl_table *table, int write,
-				  void __user *buffer, size_t *lenp,
+				  void *buffer, size_t *lenp,
 				  loff_t *ppos)
 {
 	int ret;
@@ -7204,7 +7204,7 @@ static void sched_update_updown_migrate_values(unsigned int *data,
 }
 
 static int __sched_updown_migrate_handler(struct ctl_table *table, int write,
-				 void __user *buffer, size_t *lenp,
+				 void *buffer, size_t *lenp,
 				 loff_t *ppos, bool boosted)
 {
 	int ret, i;
@@ -7277,7 +7277,7 @@ unlock_mutex:
 }
 
 int sched_updown_migrate_handler(struct ctl_table *table, int write,
-				 void __user *buffer, size_t *lenp,
+				 void *buffer, size_t *lenp,
 				 loff_t *ppos)
 {
 	return __sched_updown_migrate_handler(table, write, buffer,
@@ -7285,7 +7285,7 @@ int sched_updown_migrate_handler(struct ctl_table *table, int write,
 }
 
 int sched_updown_migrate_handler_boosted(struct ctl_table *table, int write,
-				 void __user *buffer, size_t *lenp,
+				 void *buffer, size_t *lenp,
 				 loff_t *ppos)
 {
 	return __sched_updown_migrate_handler(table, write, buffer,
