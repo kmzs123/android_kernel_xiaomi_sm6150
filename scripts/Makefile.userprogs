@@ -45,9 +45,7 @@ $(user-cobjs): $(obj)/%.o: $(src)/%.c FORCE
 targets += $(user-csingle) $(user-cmulti) $(user-cobjs)
 
 # 4.14 kbuild does not create directories for target files automatically.
+# Do it at parse time: VPATH points at srctree, so a directory rule would be
+# satisfied by the source-tree directory and never create it in objtree.
 user-target-dirs := $(sort $(patsubst %/,%,$(dir $(user-csingle) $(user-cmulti) $(user-cobjs))))
-ifneq ($(user-target-dirs),)
-$(user-csingle) $(user-cmulti) $(user-cobjs): | $(user-target-dirs)
-$(user-target-dirs):
-	$(Q)mkdir -p $@
-endif
+_dummy := $(foreach d,$(user-target-dirs),$(shell [ -d $(d) ] || mkdir -p $(d)))
