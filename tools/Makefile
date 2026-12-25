@@ -58,6 +58,12 @@ acpi: FORCE
 cpupower: FORCE
 	$(call descend,power/$@)
 
+bpf: FORCE
+	$(call descend,$@)
+
+bpf/%: FORCE
+	$(call descend,$@)
+
 cgroup firewire hv guest spi usb virtio vm net iio gpio objtool leds: FORCE
 	$(call descend,$@)
 
