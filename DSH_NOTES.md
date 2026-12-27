@@ -31,7 +31,7 @@
 - 内核、sm6150 common 设备树、sm6150 common vendor：`17.0-phoenix`。
 - phoenix 设备树、phoenix vendor：`17.0`。
 
-注意：`origin/pzqqt-17.0-phoenix` 是 fork 的 GitHub 默认分支，不能仅通过普通 `git push` 删除默认分支；即使本地分支已改为时间戳名称，远端旧名可能仍存在。实际的远端分支状态以 fork 页面和 DSH `docs/status.md` 为准。
+远端 fork 状态：`origin/pzqqt-17.0-phoenix` 已删除，归档分支已推送为 `origin/pzqqt-17.0-phoenix-20261227`；`origin/stage3-bpf` 已删除。删除旧默认分支后，GitHub 的默认分支变为 `17.0-phoenix`。
 
 ## 3. 已完成并纳入本分支的主要改动
 
