@@ -237,6 +237,7 @@ static const struct nla_policy nl80211_policy[NUM_NL80211_ATTR] = {
 	[NL80211_ATTR_WIPHY_NAME] = { .type = NLA_NUL_STRING,
 				      .len = 20-1 },
 	[NL80211_ATTR_WIPHY_TXQ_PARAMS] = { .type = NLA_NESTED },
+	[NL80211_ATTR_SAE_PWE] = { .type = NLA_U8 },
 
 	[NL80211_ATTR_WIPHY_FREQ] = { .type = NLA_U32 },
 	[NL80211_ATTR_WIPHY_CHANNEL_TYPE] = { .type = NLA_U32 },
@@ -8450,6 +8451,16 @@ static int nl80211_crypto_settings(struct cfg80211_registered_device *rdev,
 					     NL80211_EXT_FEATURE_4WAY_HANDSHAKE_STA_PSK))
 			return -EINVAL;
 		settings->psk = nla_data(info->attrs[NL80211_ATTR_PMK]);
+	}
+
+	if (info->attrs[NL80211_ATTR_SAE_PWE]) {
+		settings->sae_pwe =
+			nla_get_u8(info->attrs[NL80211_ATTR_SAE_PWE]);
+		if (settings->sae_pwe < NL80211_SAE_PWE_HUNT_AND_PECK ||
+		    settings->sae_pwe > NL80211_SAE_PWE_BOTH)
+			return -EINVAL;
+	} else {
+		settings->sae_pwe = NL80211_SAE_PWE_UNSPECIFIED;
 	}
 
 	return 0;

@@ -781,6 +781,7 @@ struct survey_info {
  *	CFG80211_MAX_WEP_KEYS WEP keys
  * @wep_tx_key: key index (0..3) of the default TX static WEP key
  * @psk: PSK (for devices supporting 4-way-handshake offload)
+ * @sae_pwe: SAE PWE derivation mechanism(s) allowed for WPA3-Personal
  */
 struct cfg80211_crypto_settings {
 	u32 wpa_versions;
@@ -795,6 +796,7 @@ struct cfg80211_crypto_settings {
 	struct key_params *wep_keys;
 	int wep_tx_key;
 	const u8 *psk;
+	enum nl80211_sae_pwe_mechanism sae_pwe;
 };
 
 /**
