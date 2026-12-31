@@ -42,6 +42,32 @@ config THREAD_INFO_IN_TASK
 	  One subtle change that will be needed is to use try_get_task_stack()
 	  and put_task_stack() in save_thread_stack_tsk() and get_wchan().
 
+# Compiler and toolchain detection symbols.
+#
+# Upstream (v4.18 for CC_IS_*, v5.1 for AS_IS_*/LD_IS_*) defines these as
+# def_bool $(success,...), which needs the kconfig $(success) function
+# introduced in v4.16 and not present in this 4.14 tree. crDroid builds this
+# kernel exclusively with Clang and LLD (see the device kernel build config),
+# so the values are hardcoded to match. They are required by the VINTF
+# framework compatibility matrix kernel requirements (kernel_config_t_4.14).
+config CC_IS_GCC
+	def_bool n
+
+config CC_IS_CLANG
+	def_bool y
+
+config AS_IS_GNU
+	def_bool n
+
+config AS_IS_LLVM
+	def_bool y
+
+config LD_IS_BFD
+	def_bool n
+
+config LD_IS_LLD
+	def_bool y
+
 menu "General setup"
 
 config BROKEN
